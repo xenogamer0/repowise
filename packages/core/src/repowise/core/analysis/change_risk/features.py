@@ -192,10 +192,9 @@ def _author_experience(repo_path: str, author: str, upto_ref: str) -> int | None
     """
     if not author:
         return None
-    # check=False: --author is a regex, so a name with metacharacters can make
-    # git error.
+    # --author is a regex by default, which "dependabot[bot]" does not match.
     out = _git(
-        ["rev-list", "--count", "--author", author, "--no-merges", upto_ref],
+        ["rev-list", "--count", "--fixed-strings", "--author", author, "--no-merges", upto_ref],
         repo_path,
         check=False,
     ).strip()

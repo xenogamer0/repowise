@@ -427,6 +427,13 @@ def test_extract_range_filters_by_gitignore_exclude_pattern(git_repo: Path) -> N
     assert f.la == 1
 
 
+def test_author_experience_takes_the_name_as_it_is(git_repo: Path) -> None:
+    author = "dependabot[bot]"
+    _commit(git_repo, {"f1.py": "a=1\n"}, "feat: one", author=author)
+    head = _commit(git_repo, {"f2.py": "b=2\n"}, "feat: two", author=author)
+    assert extract_commit_features(str(git_repo), head, extensions=(".py",)).exp == 1
+
+
 def test_author_experience_accrues(git_repo: Path) -> None:
     _commit(git_repo, {"f1.py": "a=1\n"}, "feat: one", author="Repeat")
     _commit(git_repo, {"f2.py": "b=2\n"}, "feat: two", author="Repeat")
