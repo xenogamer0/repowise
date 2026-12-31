@@ -896,6 +896,14 @@ def _compare_pair(
         p.has_default and q.has_default and _tight(p.default, lang) != _tight(q.default, lang)
     ):
         notes.add(EFFECT_COMPATIBLE, f"changed the default of `{name}`")
+    if lang == "csharp" and _array_as_interface(
+        _tight_type(p.type, lang), _tight_type(q.type, lang)
+    ):
+        notes.add(
+            EFFECT_COMPATIBLE,
+            f"widened the type of {_label(name)} from `{p.type}` to `{q.type}`",
+        )
+        return
     _compare_type(p.type, q.type, lang, _label(name), notes)
 
 
@@ -944,6 +952,21 @@ def _outer_wildcards(text: str) -> tuple[str, dict[int, str]]:
             out += text[last : m.start()]
             found[len(out)], last = m.group(), m.end()
     return out + text[last:], found
+
+
+#: The generic interfaces every one-dimensional C# array implements.
+_CS_ARRAY_INTERFACE = re.compile(
+    r"(?:IEnumerable|IReadOnlyCollection|IReadOnlyList|ICollection|IList)<(?P<item>.+)>"
+)
+#: ``T[]``, but not ``T[,][]``: that is a two-dimensional array of ``T[]``.
+_CS_ARRAY = re.compile(r"(?P<item>.*[^\]](?:\[\])*)\[\]")
+
+
+def _array_as_interface(old: str, new: str) -> bool:
+    """Whether a C# parameter ``T[]`` now asks for an interface of ``T`` that the
+    array implements. Both are :func:`_tight_type`."""
+    array, interface = _CS_ARRAY.fullmatch(old), _CS_ARRAY_INTERFACE.fullmatch(new)
+    return array is not None and interface is not None and array["item"] == interface["item"]
 
 
 def _widens(narrow: str, wide: str, lang: str | None) -> bool:

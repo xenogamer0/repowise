@@ -363,6 +363,43 @@ def test_a_block_comment_inside_the_signature_does_not_make_it_unparseable():
     assert _effect(before, after, "typescript").effect == EFFECT_COMPATIBLE
 
 
+@pytest.mark.parametrize(
+    "interface",
+    ["IEnumerable", "IReadOnlyCollection", "IReadOnlyList", "ICollection", "IList"],
+)
+@pytest.mark.parametrize("item", ["string", "int?", "string[]", "Dictionary<int, string>"])
+def test_a_csharp_array_that_becomes_its_interface_is_compatible(interface, item):
+    effect = _effect(f"F({item}[] a) -> void", f"F({interface}<{item}> a) -> void", "csharp")
+    assert effect.effect == EFFECT_COMPATIBLE
+    assert effect.reason == f"widened the type of `a` from `{item}[]` to `{interface}<{item}>`"
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "lang"),
+    [
+        ("F(int[] a)", "F(IEnumerable<long> a)", "csharp"),
+        ("F(IEnumerable<int> a)", "F(int[] a)", "csharp"),
+        ("F(int[] a)", "F(ISet<int> a)", "csharp"),
+        ("F(int[,] a)", "F(IEnumerable<int> a)", "csharp"),
+        # A two-dimensional array of `int[]`, not an array of `int[,]`.
+        ("F(int[,][] a)", "F(IEnumerable<int[,]> a)", "csharp"),
+        ("F(int[,][][] a)", "F(IEnumerable<int[,][]> a)", "csharp"),
+        ("F(List<int> a)", "F(IEnumerable<int> a)", "csharp"),
+        ("F(ref int[] a)", "F(ref IEnumerable<int> a)", "csharp"),
+        ("F(out int[] a)", "F(out IEnumerable<int> a)", "csharp"),
+        ("F(in int[] a)", "F(in IEnumerable<int> a)", "csharp"),
+        ("F(params int[] a)", "F(IEnumerable<int> a)", "csharp"),
+        ("F(params int[] a)", "F(params IEnumerable<int> a)", "csharp"),
+        # A caller may use `.Length` or an index.
+        ("F() -> int[]", "F() -> IEnumerable<int>", "csharp"),
+        ("F() -> IEnumerable<int>", "F() -> int[]", "csharp"),
+        ("f(int[] a)", "f(IEnumerable<int> a)", "java"),
+    ],
+)
+def test_other_changes_between_an_array_and_an_interface_are_breaking(before, after, lang):
+    assert _effect(before, after, lang).effect == EFFECT_BREAKING
+
+
 def test_a_widened_parameter_or_narrowed_return_type_is_compatible():
     widened = _effect("function f(x: string)", "function f(x: string | null)", "typescript")
     assert widened.effect == EFFECT_COMPATIBLE
