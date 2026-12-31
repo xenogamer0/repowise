@@ -16,6 +16,7 @@ Resolution order, highest fidelity first:
 
 from __future__ import annotations
 
+import posixpath
 import re
 from pathlib import PurePosixPath
 
@@ -173,7 +174,7 @@ def resolve_ruby_import(module_path: str, importer_path: str, ctx: ResolverConte
     # require_relative uses paths relative to the current file
     if module_path.startswith("."):
         importer_dir = PurePosixPath(importer_path).parent
-        candidate = (importer_dir / module_path).as_posix()
+        candidate = posixpath.normpath((importer_dir / module_path).as_posix())
         # Try with .rb extension
         for suffix in (".rb", ""):
             full = f"{candidate}{suffix}"
@@ -208,9 +209,9 @@ def resolve_ruby_import(module_path: str, importer_path: str, ctx: ResolverConte
         return result
 
     # Try matching the path directly
-    rb_name = f"{module_path}.rb"
+    rb_name = PurePosixPath(f"{module_path}.rb").name
     for p in ctx.sorted_paths:
-        if p.endswith(rb_name) or PurePosixPath(p).name == PurePosixPath(rb_name).name:
+        if PurePosixPath(p).name == rb_name:
             return p
 
     # Rails / Zeitwerk autoloading: ``require 'app/services/foo'`` style

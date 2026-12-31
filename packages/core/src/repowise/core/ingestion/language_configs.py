@@ -27,6 +27,7 @@ from .extractors.imports import (
     PASCAL_IMPORTS,
     PHP_IMPORTS,
     PYTHON_IMPORTS,
+    RUBY_IMPORTS,
     RUST_IMPORTS,
     SCALA_IMPORTS,
     SWIFT_IMPORTS,
@@ -364,6 +365,7 @@ LANGUAGE_CONFIGS: dict[str, LanguageConfig] = {
         visibility_fn=public_by_default,
         parent_extraction="nesting",
         parent_class_types=frozenset({"class", "module"}),
+        import_extractor=RUBY_IMPORTS,
     ),
     "csharp": LanguageConfig(
         symbol_node_types={

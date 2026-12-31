@@ -100,6 +100,15 @@ class TestRubyImports:
         assert "json" in modules
         assert "./helper" in modules
 
+    def test_require_relative_without_dots_is_relative_too(self, parser: ASTParser) -> None:
+        src = b"require 'helper'\nrequire_relative 'helper'\nrequire_relative('../a/b')\n"
+        imports = parser.parse_file(_file(), src).imports
+        assert [(imp.module_path, imp.is_relative) for imp in imports] == [
+            ("helper", False),
+            ("./helper", True),
+            ("../a/b", True),
+        ]
+
 
 def test_same_line_mention_keeps_the_mixin_origin() -> None:
     """``Foo.setup; include Foo`` on one line: the mixin reference survives the dedup."""

@@ -14,6 +14,7 @@ from .jvm import JVM_IMPORTS
 from .pascal import PASCAL_IMPORTS
 from .php import PHP_IMPORTS
 from .python import PYTHON_IMPORTS
+from .ruby import RUBY_IMPORTS
 from .rust import RUST_IMPORTS
 from .scala import SCALA_IMPORTS
 from .swift import SWIFT_IMPORTS
@@ -28,6 +29,7 @@ __all__ = [
     "PASCAL_IMPORTS",
     "PHP_IMPORTS",
     "PYTHON_IMPORTS",
+    "RUBY_IMPORTS",
     "RUST_IMPORTS",
     "SCALA_IMPORTS",
     "SWIFT_IMPORTS",

@@ -76,6 +76,17 @@ class TestRubyResolverIntegration:
         result = resolve_ruby_import("./foo", "lib/main.rb", ctx)
         assert result == "lib/foo.rb"
 
+    def test_a_relative_require_goes_by_its_place_not_by_its_name(self, tmp_path: Path) -> None:
+        ctx = _ctx(tmp_path, ["a/helper.rb", "lib/helper.rb", "lib/x/helper.rb", "lib/x/main.rb"])
+        assert resolve_ruby_import("./helper", "lib/x/main.rb", ctx) == "lib/x/helper.rb"
+        assert resolve_ruby_import("../helper", "lib/x/main.rb", ctx) == "lib/helper.rb"
+        assert resolve_ruby_import("../../a/helper", "lib/x/main.rb", ctx) == "a/helper.rb"
+
+    def test_a_require_is_not_the_end_of_another_name(self, tmp_path: Path) -> None:
+        (tmp_path / "Gemfile").write_text("gem 'thor'\n")
+        ctx = _ctx(tmp_path, ["app/models/author.rb", "main.rb"])
+        assert resolve_ruby_import("thor", "main.rb", ctx) == "external:gem:thor"
+
     def test_rails_path_style_require(self, tmp_path: Path) -> None:
         _make_rails_repo(tmp_path)
         svc = tmp_path / "app" / "services"
